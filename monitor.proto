@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+
+package monitor;
+
+// Message client gửi dữ liệu giám sát
+message MonitorData {
+	string time = 1;
+	string hostname = 2;
+	string metric = 3;
+	double value = 4;
+}
+
+// Lệnh server gửi ngược lại client
+message CommandRequest {
+	string command = 1;
+}
+
+// Kết quả client gửi lại sau khi thực thi
+message CommandResponse {
+	string output = 1;
+}
+
+// Dịch vụ chính - dùng bidirectional streaming
+service MonitorService {
+	rpc CommandStream (stream CommandResponse) returns (stream CommandRequest);
+	rpc SendMetrics (stream MonitorData) returns (google.protobuf.Empty);
+}
